@@ -87,6 +87,17 @@ public class ProductService {
         savedProduct.setImageUrl(product.getImageUrl());
 
         Product updatedProduct = productRepository.save(savedProduct);
+
+        if (product.getStock() != null && product.getStock() >= 0) {
+            Optional<Inventory> optInventory = inventoryRepository.findById(updatedProduct.getId());
+            if (optInventory.isPresent()) {
+                Inventory inv = optInventory.get();
+                inv.setQuantity(product.getStock());
+                inv.setUpdatedBy(foundSeller.getId());
+                inventoryRepository.save(inv);
+            }
+        }
+
         int currentStock = findStockByProductId(updatedProduct.getId());
         return buildProductResponse(updatedProduct, foundSeller, currentStock);
     }

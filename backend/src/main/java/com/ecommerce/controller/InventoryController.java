@@ -4,7 +4,6 @@ package com.ecommerce.controller;
 import com.ecommerce.entity.Inventory;
 import com.ecommerce.service.InventoryService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,12 +23,5 @@ public class InventoryController {
     public ResponseEntity<List<Inventory>> getInventory() {
         List<Inventory> list = inventoryService.getAllInventory();
         return ResponseEntity.ok(list);
-    }
-
-    // Updates a specific product's inventory over HTTP
-    @PutMapping("/{productId}")
-    public ResponseEntity<Inventory> updateStock(@PathVariable Long productId, @RequestParam Integer quantity, Authentication authentication) {
-        Inventory updatedInventory = inventoryService.updateStock(productId, quantity, authentication.getName());
-        return ResponseEntity.ok(updatedInventory);
     }
 }

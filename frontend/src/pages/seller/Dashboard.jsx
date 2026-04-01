@@ -174,7 +174,7 @@ export default function SellerDashboard() {
       <div className="card">
         <h2>{editingProductId ? 'Edit Product' : 'Add New Product'}</h2>
         <p style={{ marginTop: '8px', color: 'var(--amz-text-light)' }}>
-          Add, edit, or delete items from one place. Stock is entered when the item is created, while ongoing stock changes are handled in the inventory dashboard.
+          Add, edit, or delete items from one place. You can also update your product stock here.
         </p>
 
         <form onSubmit={handleSaveProduct} style={{ display: 'grid', gap: '16px', marginTop: '20px' }}>
@@ -225,7 +225,6 @@ export default function SellerDashboard() {
                 required
                 value={newProductStock}
                 onChange={(event) => setNewProductStock(event.target.value)}
-                disabled={editingProductId !== ''}
               />
             </div>
           </div>

@@ -67,7 +67,6 @@ function buildFilteredProducts(products, searchText, selectedAvailability) {
 // This method renders the inventory dashboard page.
 export default function AdminDashboard() {
   const [products, setProducts] = useState([]);
-  const [stockValues, setStockValues] = useState({});
   const [searchText, setSearchText] = useState('');
   const [selectedAvailability, setSelectedAvailability] = useState('All');
   const [statusMessage, setStatusMessage] = useState('');
@@ -81,40 +80,10 @@ export default function AdminDashboard() {
   const loadInventory = async () => {
     try {
       const response = await api.getProducts();
-      const loadedProducts = response.data;
-      const nextStockValues = {};
-
-      for (let index = 0; index < loadedProducts.length; index += 1) {
-        const currentProduct = loadedProducts[index];
-        nextStockValues[currentProduct.id] = String(currentProduct.stock);
-      }
-
-      setProducts(loadedProducts);
-      setStockValues(nextStockValues);
+      setProducts(response.data);
     } catch (error) {
       console.error('Failed to load inventory', error);
       setStatusMessage('Could not load inventory right now.');
-    }
-  };
-
-  // This method changes the stock input value for one product row.
-  const handleStockValueChange = (productId, value) => {
-    const nextStockValues = { ...stockValues };
-    nextStockValues[productId] = value;
-    setStockValues(nextStockValues);
-  };
-
-  // This method sends a stock update for one product.
-  const handleUpdateStock = async (productId) => {
-    const nextValue = Number(stockValues[productId]);
-
-    try {
-      await api.updateStock(productId, nextValue);
-      setStatusMessage('Inventory updated successfully.');
-      loadInventory();
-    } catch (error) {
-      console.error('Failed to update stock', error);
-      setStatusMessage('Could not update inventory.');
     }
   };
 
@@ -201,7 +170,7 @@ export default function AdminDashboard() {
                 style={{
                   display: 'grid',
                   gap: '14px',
-                  gridTemplateColumns: 'minmax(0, 1fr) 120px 140px auto',
+                  gridTemplateColumns: 'minmax(0, 1fr) 120px 140px',
                   padding: '18px',
                   borderRadius: '20px',
                   background: 'var(--surface-soft)',
@@ -235,22 +204,6 @@ export default function AdminDashboard() {
                   {getAvailabilityLabel(product) === 'Out of Stock' && (
                     <span className="badge badge-danger">Out of Stock</span>
                   )}
-                </div>
-
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                  <div className="input-group" style={{ width: '110px', margin: 0 }}>
-                    <label className="input-label">New Stock</label>
-                    <input
-                      type="number"
-                      min="0"
-                      className="input-field"
-                      value={stockValues[product.id] || '0'}
-                      onChange={(event) => handleStockValueChange(product.id, event.target.value)}
-                    />
-                  </div>
-                  <button type="button" className="btn btn-primary" onClick={() => handleUpdateStock(product.id)}>
-                    Update
-                  </button>
                 </div>
               </div>
             ))
